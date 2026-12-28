@@ -33,7 +33,7 @@ header{display:flex;align-items:center;gap:14px;padding:12px max(16px,calc(50vw 
 #quit{color:var(--soft);min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
 main{flex:1;width:100%;max-width:1112px;margin:0 auto;padding:26px 16px 32px;display:grid;align-content:center;gap:26px}
 footer{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;background:var(--deep);font:700 .8rem/1.2 var(--big)}
-footer svg{width:44px;height:44px}
+footer svg{width:60px;height:60px}
 
 /* La couronne est un égaliseur */
 .crown{display:block;fill:var(--gold)}
@@ -53,6 +53,7 @@ footer svg{width:44px;height:44px}
 .stub .face{width:52px;height:52px;font-size:1.3rem}
 textarea{display:block;width:100%;height:100%;min-height:104px;border:0;background:none;resize:none;outline:0}
 textarea::placeholder{color:#6b4a10;opacity:1;font-weight:600}
+.ticket textarea:focus-visible{outline:0}
 .ticket:focus-within{background:#ffe07a}
 .notes{display:grid;gap:14px}
 
@@ -287,7 +288,7 @@ setInterval(() => { if (!me) return; fetch('/api/ping').catch(() => {}); if (es?
 $('#quit').onclick = async () => { await act('leave'); if (me) leave() };
 
 // ---------- Affichage ----------
-const MYSTERY = '<b>?</b><span>Expéditeur mystère</span>';
+const MYSTERY = '<b>?</b><span>Envoi mystère</span>';
 const ticket = (t, stub = MYSTERY) => `<div class="ticket"><p class="tx">${esc(t)}</p><div class="stub">${stub}</div></div>`;
 const people = (ok, wait) => `<ul class="people" aria-label="Joueurs">${S.players.filter(p => S.phase === 'lobby' || p.playing || p.on).map(p => `<li class="${p.ready ? 'ok' : ''} ${p.on ? '' : 'off'}">${face(p.id)}<span>${esc(p.name)}</span>${p.ready ? `<small>${ok}</small>` : wait && p.playing ? `<small>${wait}</small>` : ''}</li>`).join('')}</ul>`;
 const refresh = (ok, wait) => { const e = $('#people'), h = people(ok, wait); if (e && e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h } };
