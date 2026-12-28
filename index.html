@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petit mot</title>
+<meta name="description" content="Écris une ambiance, un pote anonyme trouve le son, tout le monde note.">
+<meta name="theme-color" content="#2443c4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&family=Playwrite+FR+Moderne:wght@400&display=swap" rel="stylesheet">
+<style>
+/* Les couleurs du stylo quatre couleurs, sur papier Seyès */
+:root{--blue:#2443c4;--deep:#17298a;--paper:#fff;--ink:#141b3d;--red:#d8232f;--hi:#ffe14a;--line:#c9c6ee;--soft:#dfe5ff;
+  --hand:"Playwrite FR Moderne","Segoe Print","Bradley Hand",cursive;--ui:Gabarito,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--blue);color:#fff;font:17px/1.45 var(--ui);display:flex;flex-direction:column;overflow-x:clip}
+h1,h2,p{margin:0}
+h1{font-size:clamp(2rem,7vw,3.1rem);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:1.35rem;line-height:1.15;font-weight:800}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+.paper :focus-visible,.sheet :focus-visible{outline-color:var(--blue)}
+[hidden]{display:none!important}
+
+header{display:flex;align-items:center;gap:14px;padding:14px max(16px,calc(50vw - 540px))}
+header b{font-weight:800;font-size:1.15rem}
+#where{color:var(--soft)}
+#clock{margin-left:auto;font-weight:800;font-size:1.5rem;font-variant-numeric:tabular-nums;min-width:2.4ch;text-align:right}
+#clock.late{background:var(--hi);color:var(--ink);padding:0 10px;border-radius:6px}
+#clock[hidden]+#quit{margin-left:auto}
+#quit{color:var(--soft);min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+main{flex:1;width:100%;max-width:1112px;margin:0 auto;padding:12px 16px 40px;display:grid;align-content:center;gap:26px}
+
+/* La feuille : carreaux Seyès, marge rouge, bord arraché */
+.paper{--u:9px;position:relative;color:var(--ink);background-color:var(--paper);padding:36px 24px 44px 66px;
+  background-image:linear-gradient(90deg,transparent 49px,var(--red) 49px,var(--red) 50.5px,transparent 50.5px),
+   repeating-linear-gradient(transparent 0 35px,#8c86d6 35px 36px),
+   repeating-linear-gradient(transparent 0 8px,#e6e4f8 8px 9px),
+   repeating-linear-gradient(90deg,transparent 0 35px,var(--line) 35px 36px);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),94% 100%,87% calc(100% - 7px),80% calc(100% - 1px),72% calc(100% - 9px),65% calc(100% - 3px),57% calc(100% - 10px),49% calc(100% - 2px),41% calc(100% - 8px),33% 100%,25% calc(100% - 7px),17% calc(100% - 2px),9% calc(100% - 10px),0 calc(100% - 3px))}
+.hand{font-family:var(--hand);font-size:clamp(1.05rem,3vw,1.25rem);line-height:36px;position:relative;top:7px;color:var(--blue);overflow-wrap:anywhere}
+.paper.tilt{transform:rotate(-1.2deg)}
+.scribble{display:block;width:100%;height:54px;margin-top:18px;overflow:visible}
+.scribble path{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+
+.btn{min-height:52px;padding:10px 24px;border-radius:8px;background:var(--hi);color:var(--ink);font-weight:800;font-size:1.1rem}
+.btn:hover{background:#fff}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.line{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.btn.line:hover{background:var(--deep)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.lead{font-size:1.15rem;color:var(--soft);max-width:52ch}
+.stack{display:grid;gap:14px;justify-items:start}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+input[type=text]{width:100%;min-height:52px;padding:10px 14px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);font-size:1.1rem}
+label{font-weight:600;display:grid;gap:6px;width:100%}
+.sheet{background:#fff;color:var(--ink);border-radius:10px;padding:24px;display:grid;gap:18px}
+.sheet .btn{width:100%}.sheet .btn:hover{background:#ffd21a}
+.sheet .ghost{min-height:44px;color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+.people{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.people li{padding:6px 14px;border-radius:99px;background:var(--deep);display:flex;gap:8px;align-items:center}
+.people li.ok{background:#fff;color:var(--ink);font-weight:600}
+.people li.off{opacity:.5}
+.people small{color:inherit;opacity:.75;font-size:.85rem}
+#code{font-weight:800;font-size:clamp(4rem,19vw,9rem);line-height:.9;letter-spacing:.02em}
+
+textarea{display:block;width:100%;height:216px;border:0;background:none;resize:none;padding:0;outline:0;color:var(--blue)}
+textarea::placeholder{color:#6a74a8;opacity:1}
+textarea:focus-visible{outline:0}.count{color:var(--soft);font-variant-numeric:tabular-nums}
+
+/* Recherche */
+#results{list-style:none;margin:0;padding:0;display:grid;max-height:min(52vh,440px);overflow-y:auto}
+#results li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #d5d9ec}
+.cover{width:52px;height:52px;border-radius:5px;background:var(--deep);object-fit:cover;display:block}
+.play{position:relative;padding:0;width:52px;height:52px}
+.play svg{position:absolute;inset:12px;width:28px;height:28px;fill:#fff;filter:drop-shadow(0 0 3px #000)}
+.t{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a{display:block;color:#4d5680;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick{min-height:44px;padding:0 14px;border-radius:7px;background:var(--blue);color:#fff;font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+#msg{color:#4d5680}
+
+/* Écoute */
+.track{display:flex;gap:16px;align-items:center}
+.track img{width:88px;height:88px;border-radius:8px}
+.track .t{font-size:1.4rem;font-weight:800;white-space:normal;line-height:1.15}
+.track .a{color:var(--soft);font-size:1.05rem;white-space:normal}
+.marks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:100%;max-width:520px}
+.marks button{aspect-ratio:1;max-height:92px;width:100%;border-radius:10px;background:#fff;color:var(--red);font-weight:800;font-size:clamp(1.7rem,8vw,2.5rem)}
+.marks button:hover:not(:disabled){background:var(--hi)}
+.marks button[aria-pressed=true],.marks button[aria-pressed=true]:hover:not(:disabled){background:var(--red);color:#fff}
+.marks button:disabled{opacity:.45;cursor:default}
+.grade{position:absolute;right:18px;top:16px;color:var(--red);font-weight:800;font-size:clamp(3rem,13vw,5.4rem);line-height:.9;transform:rotate(-7deg);background:#fff;padding:4px 10px;border:5px solid;border-radius:50% 46% 52% 48%;animation:stamp .28s ease-out}
+.grade small{font-size:.35em}
+@keyframes stamp{from{transform:rotate(-7deg) scale(1.7);opacity:0}}
+.hasgrade .hand{padding-top:72px}
+
+/* Classement */
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rank li{display:grid;grid-template-columns:2ch minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;font-size:1.2rem}
+.rank li>b:last-of-type{font-size:1.4rem;font-variant-numeric:tabular-nums}
+.rank i{grid-column:2/-1;height:12px;border-radius:3px;background:#fff;display:block}
+.rank li.first i{background:var(--hi);height:22px}
+.rank li.first{font-size:1.7rem;font-weight:800}
+.recap{list-style:none;margin:0;padding:0}
+.recap li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:12px 0;border-top:1px solid #d5d9ec}
+.recap li:first-child{border:0}
+.recap b.n{color:var(--red);font-size:1.5rem}
+.recap q{display:block;quotes:"« " " »";overflow-wrap:anywhere}
+
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);max-width:calc(100vw - 32px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px;font-weight:600;z-index:5}
+#sound{position:sticky;bottom:12px;justify-self:center;z-index:4}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr);gap:24px}main{align-content:start}.paper{padding-right:16px}.sheet{padding:18px}header{gap:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><b>Petit mot</b><span id="where"></span><span id="clock" role="timer" hidden></span><button id="quit" hidden>Quitter</button></header>
+<main id="app"></main>
+<div id="toast" role="status" hidden></div>
+<audio id="audio" preload="auto" playsinline></audio>
+
+<script>
+{
+const $ = s => document.querySelector(s), app = $('#app'), audio = $('#audio');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fr = n => Number(n).toLocaleString('fr-FR', {maximumFractionDigits: 1});
+const store = {
+  get(k) { try { return sessionStorage.getItem(k) } catch { return null } },
+  set(k, v) { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v) } catch {} }
+};
+// sessionStorage : chaque onglet est un joueur, et un rechargement garde ta place.
+let me = null; try { me = JSON.parse(store.get('petitmot')) } catch {}
+let S = null, es = null, skew = 0, screen = '', timers = [], song = null, found = [], previewing = -1;
+
+let toastT;
+function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 3500) }
+const now = () => Date.now() + skew;
+
+async function act(what, data = {}) {
+  try {
+    const r = await fetch('/api/do', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({do: what, ...me, ...data})});
+    const j = await r.json();
+    if (j.error) toast(j.error);
+    if (j.gone) leave();
+    return j;
+  } catch { toast('Pas de connexion au serveur. Réessaie.'); return {error: 1} }
+}
+
+// ---------- Son ----------
+// Les téléphones bloquent le son tant qu'on n'a pas touché l'écran : on « débloque » le lecteur au premier appui.
+function silence() {
+  const n = 800, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer), w = (o, s) => [...s].forEach((c, i) => b[o + i] = c.charCodeAt(0));
+  w(0,'RIFF'); v.setUint32(4, 36 + n, true); w(8,'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36,'data'); v.setUint32(40, n, true);
+  return URL.createObjectURL(new Blob([b], {type: 'audio/wav'}));
+}
+let unlocked = false;
+function unlock() {
+  if (unlocked) return; unlocked = true;
+  if (!audio.getAttribute('src')) { audio.src = silence(); audio.play().catch(() => { unlocked = false }) }
+}
+addEventListener('click', unlock, true);
+
+let stopT, playId = 0;
+function stop() { playId++; clearTimeout(stopT); audio.pause(); previewing = -1; }
+// Joue « ms » millisecondes à partir de « from » secondes
+async function playClip(url, from, ms) {
+  stop(); const id = playId;
+  if (audio.getAttribute('src') !== url) audio.src = url;
+  const seek = () => { try { audio.currentTime = from } catch {} };
+  if (audio.readyState >= 1) seek(); else audio.addEventListener('loadedmetadata', () => { if (id === playId) seek() }, {once: true});
+  try { await audio.play() } catch (e) {
+    if (id !== playId) return true;
+    return e.name === 'NotAllowedError' ? 'blocked' : 'error';
+  }
+  if (id !== playId) return true;
+  stopT = setTimeout(stop, ms);
+  return true;
+}
+
+// ---------- Recherche : catalogue iTunes, et Deezer en secours ----------
+let cb = 0;
+function jsonp(url, param = 'callback') {
+  return new Promise((ok, ko) => {
+    const n = 'cb' + Date.now() + cb++, s = document.createElement('script');
+    const end = () => { clearTimeout(t); s.remove(); window[n] = () => {} };
+    const t = setTimeout(() => { end(); ko() }, 7000);
+    window[n] = d => { end(); ok(d) };
+    s.onerror = () => { end(); ko() };
+    s.src = `${url}&${param}=${n}`; document.head.append(s);
+  });
+}
+async function search(q) {
+  const e = encodeURIComponent(q);
+  try {
+    const d = await jsonp(`https://itunes.apple.com/search?term=${e}&country=FR&media=music&entity=song&limit=25`);
+    const l = d.results.filter(x => x.previewUrl).map(x => ({title: x.trackName, artist: x.artistName, url: x.previewUrl, cover: (x.artworkUrl100 || '').replace('100x100', '300x300')}));
+    if (l.length) return l;
+  } catch {}
+  const d = await jsonp(`https://api.deezer.com/search?q=${e}&limit=25&output=jsonp`);
+  return (d.data || []).filter(x => x.preview).map(x => ({title: x.title, artist: x.artist.name, url: x.preview, cover: x.album.cover_medium}));
+}
+
+// ---------- Connexion au salon ----------
+function connect() {
+  es?.close();
+  es = new EventSource(`/api/stream?code=${me.code}&key=${me.key}`);
+  es.onmessage = e => { S = JSON.parse(e.data); skew = S.now - Date.now(); render() };
+  es.addEventListener('gone', () => { toast('Ce salon est fermé.'); leave() });
+}
+function leave() { es?.close(); es = null; me = null; S = null; store.set('petitmot', null); stop(); history.replaceState(null, '', '/'); screen = ''; render() }
+async function enter(what, name, code) {
+  const j = await act(what, {name, code});
+  if (!j.key) return;
+  me = {code: j.code, key: j.key}; store.set('petitmot', JSON.stringify(me)); store.set('pseudo', name);
+  history.replaceState(null, '', '/?salon=' + j.code); connect();
+}
+addEventListener('visibilitychange', () => { if (!document.hidden && me && es?.readyState === 2) connect() });
+setInterval(() => { if (!me) return; fetch('/api/ping').catch(() => {}); if (es?.readyState === 2) connect() }, 60000);
+$('#quit').onclick = async () => { await act('leave'); if (me) leave() };
+
+// ---------- Affichage ----------
+const note = (t, extra = '', cls = '') => `<div class="paper ${cls}"><p class="hand">${esc(t)}</p>${extra}</div>`;
+const people = (ok, wait) => `<ul class="people" aria-label="Joueurs">${S.players.filter(p => S.phase === 'lobby' || p.playing || p.on).map(p => `<li class="${p.ready ? 'ok' : ''} ${p.on ? '' : 'off'}">${esc(p.name)}${p.ready ? `<small>${ok}</small>` : wait && p.playing ? `<small>${wait}</small>` : ''}</li>`).join('')}</ul>`;
+const refresh = (ok, wait) => { const e = $('#people'); if (e) e.innerHTML = people(ok, wait) };
+const img = (s, c = 'cover') => s.cover ? `<img class="${c}" src="${esc(s.cover)}" alt="">` : `<span class="${c}"></span>`;
+const every = (ms, f) => { f(); timers.push(setInterval(f, ms)) };
+
+function render() {
+  const mePlays = S?.players.find(p => p.id === S.me)?.playing;
+  let key = !me || !S ? (me ? 'load' : 'home') : [S.phase, S.round, S.turn || 0].join('-');
+  $('#where').textContent = S?.round ? `Manche ${S.round} sur ${S.rounds}` : '';
+  $('#quit').hidden = !me;
+  const fresh = key !== screen;
+  if (fresh) { screen = key; timers.forEach(clearInterval); timers = []; stop(); $('#sound')?.remove(); scrollTo(0, 0) }
+  if (key === 'home') return fresh && home();
+  if (key === 'load') { if (fresh) app.innerHTML = '<p class="lead">Connexion au salon…</p>'; return }
+  if (!mePlays && (S.phase === 'write' || S.phase === 'pick')) {
+    if (fresh) app.innerHTML = `<div class="stack"><h1>La manche a déjà commencé</h1><p class="lead">Tu pourras écouter et noter dans un instant, et tu joues à la manche suivante.</p><div id="people"></div></div>`;
+    return refresh('prêt', 'en cours');
+  }
+  ({lobby, write, pick, listen, reveal, scores: ranking, final: ranking})[S.phase](fresh);
+}
+
+setInterval(() => {
+  const c = $('#clock'), on = me && S?.endsAt && ['write', 'pick', 'listen'].includes(S.phase);
+  c.hidden = !on; if (!on) return;
+  const s = Math.max(0, Math.ceil((S.endsAt - now()) / 1000));
+  c.textContent = s; c.classList.toggle('late', s <= 10);
+}, 200);
+
+function home() {
+  const code = (new URLSearchParams(location.search).get('salon') || '').slice(0, 4).toUpperCase();
+  app.innerHTML = `<div class="two">
+    <div class="stack" style="gap:26px"><h1>Une ambiance, un son, une note</h1>
+      ${note('Son après 4 h du matin devant le Rhône en sortie de soirée', '', 'tilt')}
+      <p class="lead">Tu écris une ambiance. Un pote la reçoit sans savoir de qui elle vient et choisit la musique. Tout le monde écoute 10 secondes et note de 1 à 5.</p></div>
+    <form class="sheet" id="f">
+      <label>Ton pseudo<input type="text" id="name" maxlength="16" autocomplete="nickname" value="${esc(store.get('pseudo'))}"></label>
+      <label>Code du salon<input type="text" id="codein" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="4 lettres" value="${esc(code)}"></label>
+      <button class="btn">Rejoindre le salon</button>
+      <button type="button" class="ghost" id="create">Créer un nouveau salon</button>
+    </form></div>`;
+  const go = w => { const n = $('#name').value.trim(); if (!n) { $('#name').focus(); return toast('Choisis un pseudo.') } enter(w, n, $('#codein').value.trim()) };
+  $('#f').onsubmit = e => { e.preventDefault(); go($('#codein').value.trim() ? 'join' : 'create') };
+  const lab = () => { const j = $('#codein').value.trim(); $('#f .btn').textContent = j ? 'Rejoindre le salon' : 'Créer un salon'; $('#create').hidden = !j };
+  $('#codein').oninput = lab; lab();
+  $('#create').onclick = () => go('create');
+}
+
+function lobby(fresh) {
+  if (fresh) {
+    app.innerHTML = `<div class="stack" style="gap:22px"><h1>Donne ce code à tes potes</h1><div id="code">${esc(S.code)}</div>
+      <button class="btn line" id="copy">Copier le lien</button><div id="people"></div><div id="go"></div></div>`;
+    $('#copy').onclick = async () => {
+      const l = location.origin + '/?salon=' + S.code;
+      try { await navigator.clipboard.writeText(l); toast('Lien copié') } catch { toast(l) }
+    };
+  }
+  refresh('', '');
+  const n = S.players.filter(p => p.on).length;
+  $('#go').innerHTML = S.host === S.me
+    ? `<button class="btn" id="start" ${n < 2 ? 'disabled' : ''}>Lancer la partie</button>${n < 3 ? `<p class="lead" style="margin-top:12px">${n < 2 ? 'Il faut au moins un autre joueur.' : 'Ça marche à deux, mais à partir de 3 le mot devient vraiment anonyme.'}</p>` : ''}`
+    : `<p class="lead">${esc(S.players.find(p => p.id === S.host)?.name)} lance la partie quand tout le monde est là.</p>`;
+  if ($('#start')) $('#start').onclick = () => act('start');
+}
+
+function write(fresh) {
+  if (fresh) {
+    app.innerHTML = `<div class="stack" style="gap:20px;justify-items:stretch"><h1>Écris une ambiance</h1>
+      <p class="lead">Un joueur au hasard va la recevoir et choisir la musique qui va avec. Il ne saura pas que c'est toi.</p>
+      <div class="paper"><textarea id="txt" class="hand" maxlength="140" aria-label="Ton petit mot" placeholder="Son après 4 h du matin devant le Rhône…"></textarea></div>
+      <div class="row"><button class="btn" id="ok">Envoyer le mot</button><span class="count" id="cnt"></span></div><div id="people"></div></div>`;
+    const t = $('#txt'); t.value = S.myNote || '';
+    const c = () => $('#cnt').textContent = `${t.value.length} / 140`; t.oninput = c; c();
+    if (!matchMedia('(pointer:coarse)').matches) t.focus();
+    $('#ok').onclick = async () => { const j = await act('note', {text: t.value}); if (j.ok) toast('Mot envoyé') };
+  }
+  $('#ok').textContent = S.myNote ? 'Modifier le mot' : 'Envoyer le mot';
+  refresh('envoyé', 'écrit…');
+}
+
+function pick(fresh) {
+  if (fresh) {
+    found = []; song = null;
+    app.innerHTML = `<div class="two" style="align-items:start"><div class="stack" style="gap:20px;justify-items:stretch"><h1>Trouve le son qui colle</h1>${note(S.note)}<div id="people"></div></div>
+      <div class="sheet" id="panel"></div></div>`;
+    panel();
+  }
+  refresh('choisi', 'cherche…');
+}
+const icon = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M7 4l13 8-13 8z'}"/></svg>`;
+function panel() {
+  const P = $('#panel'), cur = song || S.mySong;
+  if (cur) {
+    let start = cur.start || 0;
+    P.innerHTML = `<div class="track" style="color:var(--ink)">${img(cur)}<div><span class="t">${esc(cur.title)}</span><span class="a" style="color:#4d5680">${esc(cur.artist)}</span></div></div>
+      <label>L'extrait démarre à <output id="o"></output><input type="range" id="st" min="0" max="20" step="1" value="${start}"></label>
+      <button class="ghost" id="hear">Écouter les 10 secondes</button>
+      <button class="btn" id="send"></button><button class="ghost" id="other">Choisir une autre musique</button>`;
+    const o = () => $('#o').textContent = `${start} s`; o();
+    const lab = () => $('#send').textContent = S.mySong && S.mySong.url === cur.url && S.mySong.start === start ? 'Musique validée' : 'Valider cette musique'; lab();
+    $('#st').oninput = e => { start = +e.target.value; cur.start = start; o(); lab() };
+    const hear = async () => { if (await playClip(cur.url, start, 10000) === 'error') toast("Cet extrait ne se lance pas, essaie une autre musique.") };
+    $('#st').onchange = hear; $('#hear').onclick = hear;
+    $('#send').onclick = async () => { stop(); const j = await act('song', {song: {...cur, start}}); if (j.ok) { S.mySong = {...cur, start}; if ($('#send')) lab() } };
+    $('#other').onclick = () => { stop(); song = null; const keep = S.mySong; S.mySong = null; panel(); S.mySong = keep };
+    return;
+  }
+  P.innerHTML = `<form id="sf" role="search"><label>Cherche un titre ou un artiste<input type="text" id="q" autocomplete="off" enterkeyhint="search"></label></form><p id="msg" role="status"></p><ul id="results"></ul>`;
+  let deb, seq = 0, last = '';
+  const run = async () => {
+    const q = $('#q')?.value.trim(); if (!q || q.length < 2 || q === last) return;
+    last = q; const id = ++seq; $('#msg').textContent = 'Recherche…';
+    let l; try { l = await search(q) } catch { l = null }
+    if (id !== seq || !$('#msg')) return;
+    if (!l) { last = ''; $('#msg').textContent = 'La recherche ne répond pas. Attends quelques secondes et réessaie.'; return }
+    stop(); found = l; $('#msg').textContent = l.length ? '' : 'Rien trouvé. Essaie avec le nom de l\'artiste.'; list();
+  };
+  $('#q').oninput = () => { clearTimeout(deb); deb = setTimeout(run, 700) }; // Apple limite à environ 20 recherches par minute
+  $('#sf').onsubmit = e => { e.preventDefault(); clearTimeout(deb); run() };
+  $('#results').onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
+    if (b.classList.contains('pick')) { stop(); song = {...found[i], start: 0}; return panel() }
+    if (previewing === i) { stop(); return icons() }
+    const p = playClip(found[i].url, 0, 29000); previewing = i; icons();
+    if (await p === 'error') { toast('Cet extrait ne se lance pas.'); stop(); icons() }
+  };
+  list();
+}
+function list() {
+  $('#results').innerHTML = found.map((s, i) => `<li><button class="play" data-i="${i}" aria-label="Écouter ${esc(s.title)}">${img(s)}${icon(0)}</button><div><span class="t">${esc(s.title)}</span><span class="a">${esc(s.artist)}</span></div><button class="pick" data-i="${i}">Choisir</button></li>`).join('');
+}
+function icons() { document.querySelectorAll('.play').forEach((b, i) => b.querySelector('svg').outerHTML = icon(i === previewing)) }
+audio.addEventListener('pause', () => { if ($('.play')) icons() });
+
+// Le trait rouge se dessine pendant les 10 secondes d'écoute
+const SCRIB = (() => { let d = 'M4 30'; for (let i = 0; i < 40; i++) { const x = 4 + i * 14.8, h = 8 + 18 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * .6)); d += ` Q${x + 3.7} ${30 - h} ${x + 7.4} 30 T${x + 14.8} 30` } return d })();
+
+function listen(fresh) {
+  const len = S.playMs, vote = async n => {
+    if (S.myVote === n) return; const t = S.turn; const j = await act('vote', {n, turn: S.turn, round: S.round});
+    if (j.ok && S.turn === t) { S.myVote = n; marks() }
+  };
+  const marks = () => {
+    const open = now() >= S.playAt;
+    document.querySelectorAll('.marks button').forEach((b, i) => { b.disabled = !open; b.setAttribute('aria-pressed', S.myVote === i + 1) });
+  };
+  if (fresh) {
+    app.innerHTML = `<div class="stack" style="gap:24px;justify-items:stretch"><h1>Musique ${S.turn} sur ${S.turns}</h1>
+      ${note(S.note, `<svg class="scribble" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="${SCRIB}"/></svg>`)}
+      <div class="two"><div class="track">${img(S.song)}<div><span class="t">${esc(S.song.title)}</span><span class="a">${esc(S.song.artist)}</span></div></div>
+      <div class="stack" style="justify-items:stretch"><h2 id="say"></h2>${S.minePick ? '' : `<div class="marks">${[1,2,3,4,5].map(n => `<button aria-label="Note ${n} sur 5">${n}</button>`).join('')}</div>`}
+      <button class="btn line" id="re" hidden>Réécouter</button></div></div><div id="people"></div></div>`;
+    document.querySelectorAll('.marks button').forEach((b, i) => b.onclick = () => vote(i + 1));
+    if (audio.getAttribute('src') !== S.song.url) { audio.src = S.song.url; audio.load() }
+    const {playAt, song} = S, clip = async (from, ms) => {
+      const r = await playClip(song.url, from, ms);
+      if (r === 'blocked') {
+        $('#sound')?.remove();
+        app.insertAdjacentHTML('beforeend', '<button class="btn" id="sound">Activer le son</button>');
+        $('#sound').onclick = () => { $('#sound').remove(); clip(song.start, len) };
+      } else if (r === 'error') toast("L'extrait n'a pas chargé chez toi.");
+    };
+    $('#re').onclick = () => clip(song.start, len);
+    let launched = false; const path = $('.scribble path');
+    every(60, () => {
+      const t = now() - playAt;
+      path.style.strokeDashoffset = 1 - Math.min(1, Math.max(0, t / len));
+      if (!launched && t >= 0) { launched = true; marks(); if (t < len) clip(song.start + t / 1000, len - t) }
+      const say = $('#say'), txt = t < 0 ? `Le son part dans ${Math.ceil(-t / 1000)}` : S.minePick ? "C'est ta musique, les autres notent" : S.myVote ? `Tu as mis ${S.myVote} sur 5` : 'Est-ce que ça colle au mot ?';
+      if (say.textContent !== txt) say.textContent = txt;
+      $('#re').hidden = t < len;
+    });
+  }
+  marks(); refresh('a noté', '');
+}
+
+function reveal(fresh) {
+  if (!fresh) return;
+  app.innerHTML = `<div class="stack" style="gap:24px;justify-items:stretch"><h1>${esc(S.picker)} a choisi ce son</h1>
+    ${note(S.note, `<div class="grade" aria-label="Moyenne ${fr(S.avg)} sur 5">${fr(S.avg)}<small>/5</small></div>`, 'hasgrade')}
+    <div class="track">${img(S.song)}<div><span class="t">${esc(S.song.title)}</span><span class="a">${esc(S.song.artist)}</span></div></div>
+    <p class="lead">${S.writer ? `Le mot venait de ${esc(S.writer)}.` : "Le mot venait du jeu, quelqu'un n'a pas écrit à temps."} ${S.votes.length ? `Notes reçues : ${S.votes.join(', ')}.` : "Personne n'a noté."}</p></div>`;
+}
+
+function ranking(fresh) {
+  const end = S.phase === 'final';
+  if (fresh) {
+    const l = [...S.players].filter(p => p.playing || p.score).sort((a, b) => b.score - a.score), top = l[0]?.score || 1;
+    const place = p => 1 + l.filter(x => x.score > p.score).length;
+    const win = l.filter(p => p.score === l[0].score).map(p => p.name);
+    app.innerHTML = `<div class="two" style="align-items:start"><div class="stack" style="gap:24px;justify-items:stretch">
+      <h1>${end ? (win.length > 1 ? `Égalité entre ${esc(new Intl.ListFormat('fr').format(win))}` : `${esc(win[0])} gagne la partie`) : `Classement après la manche ${S.round}`}</h1>
+      <ol class="rank">${l.map(p => `<li class="${place(p) === 1 ? 'first' : ''}"><b>${place(p)}</b><span>${esc(p.name)}</span><b>${fr(p.score)}</b><i style="width:${Math.max(2, p.score / top * 100)}%"></i></li>`).join('')}</ol>
+      <div id="go"></div></div>
+      <div class="sheet">${end && S.best ? `<div><h2>Le meilleur son de la partie</h2><ul class="recap"><li>${line(S.best)}</li></ul></div>` : ''}<div><h2>${end ? 'La dernière manche' : 'Les sons de la manche'}</h2><ul class="recap">${S.recap.map(e => `<li>${line(e)}</li>`).join('')}</ul></div></div></div>`;
+  }
+  $('#go').innerHTML = !end ? '<p class="lead">La manche suivante démarre toute seule.</p>' : S.host === S.me ? '<button class="btn" id="again">Rejouer avec le même salon</button>' : `<p class="lead">${esc(S.players.find(p => p.id === S.host)?.name)} peut relancer une partie.</p>`;
+  if ($('#again')) $('#again').onclick = () => act('again');
+}
+const line = e => `<div><q>${esc(e.note)}</q><span class="a" style="white-space:normal">${e.song ? `${esc(e.song.title)}, ${esc(e.song.artist)}` : 'Pas de musique choisie'} (${esc(e.picker)})</span></div><b class="n">${fr(e.avg)}</b>`;
+
+if (me && new URLSearchParams(location.search).get('salon') && new URLSearchParams(location.search).get('salon') !== me.code) { me = null; store.set('petitmot', null) }
+if (me) connect();
+render();
+}
+</script>
+</body>
+</html>
