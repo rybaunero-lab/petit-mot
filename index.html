@@ -14,7 +14,7 @@
 /* Velours de salle de concert, billet jaune, vinyle noir */
 :root{--bg:#4a0a1f;--deep:#2f0512;--lift:#6e1531;--gold:#ffcc33;--hot:#ff5a36;--ink:#24040d;--soft:#f6c9cf;--big:Unbounded,"Arial Black",sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:#fff;font:17px/1.45 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' fill='none' stroke='%23641330' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg%3E%3Ccircle cx='62' cy='62' r='36'/%3E%3Ccircle cx='62' cy='62' r='25'/%3E%3Ccircle cx='62' cy='62' r='11'/%3E%3Cpath d='M182 34v52M196 58v28M210 20v66M224 58v28M238 34v52M176 97h68'/%3E%3Cpath d='M42 236v-60l44-10v58'/%3E%3Cellipse cx='32' cy='237' rx='11' ry='8'/%3E%3Cellipse cx='76' cy='225' rx='11' ry='8'/%3E%3Cpath d='M136 138l36 21-36 21z'/%3E%3Cpath d='M226 176c0-24 38-24 38 0 0 17-19 15-19 33M245 224v1'/%3E%3Cpath d='M124 262q9-34 18 0t18 0 18 0 18 0'/%3E%3C/g%3E%3C/svg%3E") 50% 0/300px;color:#fff;font:17px/1.45 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
 h1,h2,p{margin:0}
 h1{font:900 clamp(1.5rem,4.6vw,2.5rem)/1.12 var(--big);letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
 h2{font-size:1.25rem;line-height:1.2;font-weight:800}
@@ -29,11 +29,17 @@ header{display:flex;align-items:center;gap:14px;padding:12px max(16px,calc(50vw 
 #where{color:var(--soft);white-space:nowrap}
 #clock{margin-left:auto;font:900 1.25rem/1.5 var(--big);font-variant-numeric:tabular-nums}
 #clock.late{background:var(--hot);color:var(--ink);padding:0 10px;border-radius:6px}
-#clock[hidden]+#quit{margin-left:auto}
+#clock[hidden]+#mute{margin-left:auto}
+#mute{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:8px;background:var(--lift);font-weight:600;white-space:nowrap}
+#mute[aria-pressed=true],.ctl [aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#mute svg,.ctl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.ctl button{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:8px;background:var(--lift);font-weight:600}
 #quit{color:var(--soft);min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
-main{flex:1;width:100%;max-width:1112px;margin:0 auto;padding:26px 16px 32px;display:grid;align-content:center;gap:26px}
-footer{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;background:var(--deep);font:700 .8rem/1.2 var(--big)}
+main{flex:1;width:100%;max-width:1112px;margin:0 auto;padding:26px 16px 62px;display:grid;align-content:center;gap:26px}
+footer{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;background:var(--deep);font:700 .8rem/1.2 var(--big)}
 footer svg{width:60px;height:60px}
+footer::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:26px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='26' fill='%232f0512'%3E%3Cpath d='M0 12h7v14H0zM11 18h7v8h-7zM22 5h7v21h-7zM33 14h7v12h-7zM44 0h7v26h-7zM55 14h7v12h-7zM66 8h7v18h-7zM77 20h7v6h-7zM88 11h7v15h-7zM99 3h7v23h-7zM110 16h7v10h-7zM121 9h7v17h-7z'/%3E%3C/svg%3E") 50% 100%/132px 26px repeat-x}
 
 /* La couronne est un égaliseur */
 .crown{display:block;fill:var(--gold)}
@@ -47,6 +53,8 @@ footer svg{width:60px;height:60px}
 .ticket{display:grid;grid-template-columns:minmax(0,1fr) 112px;background:var(--gold);color:var(--ink);border-radius:8px;min-height:120px;
   --m:radial-gradient(circle 11px at calc(100% - 112px) 0,#0000 97%,#000),radial-gradient(circle 11px at calc(100% - 112px) 100%,#0000 97%,#000);
   -webkit-mask:var(--m);-webkit-mask-composite:source-in;mask:var(--m);mask-composite:intersect}
+/* Guilloches du billet, côté talon */
+.ticket{background-image:repeating-radial-gradient(circle at 100% 50%,#edb41c 0 2px,#0000 2px 9px);background-size:112px 100%;background-position:100% 0;background-repeat:no-repeat}
 .tx{padding:20px 22px;font-weight:800;font-size:clamp(1.15rem,3.6vw,1.6rem);line-height:1.25;overflow-wrap:anywhere;align-self:center}
 .stub{border-left:3px dashed var(--ink);margin:14px 0;padding:0 10px;display:grid;align-content:center;justify-items:center;gap:6px;text-align:center;font-weight:600;font-size:.95rem;line-height:1.2;overflow-wrap:anywhere}
 .stub b{font:900 2.6rem/1 var(--big)}
@@ -54,7 +62,7 @@ footer svg{width:60px;height:60px}
 textarea{display:block;width:100%;height:100%;min-height:104px;border:0;background:none;resize:none;outline:0}
 textarea::placeholder{color:#6b4a10;opacity:1;font-weight:600}
 .ticket textarea:focus-visible{outline:0}
-.ticket:focus-within{background:#ffe07a}
+.ticket:focus-within{background-color:#ffe07a}
 .notes{display:grid;gap:14px}
 
 .face{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--c,var(--hot));color:var(--ink);font-weight:800;font-size:1rem;line-height:1}
@@ -72,6 +80,7 @@ textarea::placeholder{color:#6b4a10;opacity:1;font-weight:600}
 .sheet{background:var(--lift);border-radius:12px;padding:24px;display:grid;gap:16px}
 .sheet .btn{width:100%}
 .ghost{min-height:44px;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--gold);cursor:pointer}
 input[type=text]{width:100%;min-height:52px;padding:10px 14px;border:0;border-radius:8px;background:#fff;color:var(--ink);font-size:1.1rem}
 label{font-weight:600;display:grid;gap:6px;width:100%}
 
@@ -122,6 +131,16 @@ label{font-weight:600;display:grid;gap:6px;width:100%}
 .marks button.lit{background:var(--gold)!important;color:var(--ink)}
 .marks button:disabled{opacity:.5;cursor:default}
 
+/* YouTube : le lecteur reste visible, posé sur son emplacement */
+#yt{position:absolute;left:-9999px;top:0;width:320px;height:180px;background:#000;border-radius:10px;overflow:hidden;z-index:2}
+#yt iframe{display:block;width:100%;height:100%;border:0}
+.ytslot{width:100%;aspect-ratio:16/9;min-height:200px;border-radius:10px;background:#000}
+.bar{width:100%;height:12px;border-radius:3px;background:var(--lift);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+.tip{color:var(--soft);font-size:.95rem}
+.tip a{color:#fff}
+.src{font-size:.8rem;font-weight:800;color:var(--gold)}
+
 /* Résultats */
 .score{font:900 clamp(4.6rem,20vw,9.5rem)/.9 var(--big);color:var(--gold);letter-spacing:-.05em;animation:pop .3s ease-out}
 .score small{font-size:.3em;color:#fff;letter-spacing:0}
@@ -145,14 +164,14 @@ label{font-weight:600;display:grid;gap:6px;width:100%}
 
 #toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);max-width:calc(100vw - 32px);background:#fff;color:var(--ink);padding:12px 18px;border-radius:8px;font-weight:600;z-index:5}
 #sound{position:sticky;bottom:12px;justify-self:center;z-index:4}
-@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr);gap:24px}main{align-content:start;padding-top:18px}.sheet{padding:18px}header{gap:10px}.brand span{display:none}.home .brand span{display:inline}
+@media(max-width:760px){#mute span{display:none}.two{grid-template-columns:minmax(0,1fr);gap:24px}main{align-content:start;padding-top:18px}.sheet{padding:18px}header{gap:10px}.brand span{display:none}.home .brand span{display:inline}
   .disc{width:min(52vw,210px)}.deck{gap:10px}.ticket{min-height:104px;grid-template-columns:minmax(0,1fr) 92px;--m:radial-gradient(circle 10px at calc(100% - 92px) 0,#0000 97%,#000),radial-gradient(circle 10px at calc(100% - 92px) 100%,#0000 97%,#000)}.tx{padding:14px 16px}
   .marks button{height:calc(48px + var(--n)*10px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><span class="brand"><svg class="crown" viewBox="0 0 100 74" aria-hidden="true"></svg><span>GUESS ROYALE</span></span><span id="where"></span><span id="clock" role="timer" hidden></span><button id="quit" hidden>Quitter</button></header>
+<header><span class="brand"><svg class="crown" viewBox="0 0 100 74" aria-hidden="true"></svg><span>GUESS ROYALE</span></span><span id="where"></span><span id="clock" role="timer" hidden></span><button id="mute" class="mute" hidden></button><button id="quit" hidden>Quitter</button></header>
 <main id="app"></main>
 <footer>
   <svg viewBox="0 0 100 100" role="img" aria-label="Logo CA"><g fill="none" stroke="#fff" stroke-width="12"><path d="M80 23A40 40 0 1 0 80 77"/><path stroke="#ffcc33" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" d="M35 70 53 32 71 70"/></g><g fill="#ff5a36"><rect x="44.5" y="63" width="4.5" height="12"/><rect x="50.8" y="56" width="4.5" height="19"/><rect x="57" y="61" width="4.5" height="14"/></g></svg>
@@ -160,6 +179,7 @@ label{font-weight:600;display:grid;gap:6px;width:100%}
 </footer>
 <div id="toast" role="status" hidden></div>
 <audio id="audio" preload="auto" playsinline></audio>
+<div id="yt"><div id="ytp"></div></div>
 
 <script>
 {
@@ -219,33 +239,83 @@ function silence() {
   v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36,'data'); v.setUint32(40, n, true);
   return URL.createObjectURL(new Blob([b], {type: 'audio/wav'}));
 }
-let unlocked = false;
+let unlocked = false, ytp = null, ytOn = false;
 function unlock() {
   if (unlocked) return; unlocked = true;
   if (!audio.getAttribute('src')) { audio.src = silence(); audio.play().catch(() => { unlocked = false }) }
 }
 addEventListener('click', unlock, true);
-const lights = () => document.body.classList.toggle('on', !audio.paused && !audio.src.startsWith('blob:'));
+const lights = () => document.body.classList.toggle('on', ytOn || (!audio.paused && !audio.src.startsWith('blob:')));
+
+// Couper le son : seulement chez soi, la musique continue pour les autres.
+let muted = false;
+const speaker = () => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="${muted ? 'M16 9.5l5 5M21 9.5l-5 5' : 'M15.5 9a4 4 0 0 1 0 6M18.3 6.3a8 8 0 0 1 0 11.4'}"/></svg>`;
+function setMute(v) {
+  muted = v; audio.muted = v;
+  if (ytp) v ? ytp.mute() : ytp.unMute();
+  document.querySelectorAll('.mute').forEach(b => { b.innerHTML = `${speaker()}<span>${v ? 'Remettre le son' : 'Couper le son'}</span>`; b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'Remettre le son' : 'Couper le son chez moi') });
+}
+addEventListener('click', e => { if (e.target.closest('.mute')) setMute(!muted) });
 for (const e of ['playing', 'pause', 'ended']) audio.addEventListener(e, () => { lights(); if ($('.play')) icons() });
 
 let stopT, playId = 0;
-function stop() { playId++; clearTimeout(stopT); audio.pause(); previewing = -1; }
-// Joue « ms » millisecondes à partir de « from » secondes
-async function playClip(url, from, ms) {
+function stop() { playId++; clearTimeout(stopT); audio.pause(); if (ytp) ytp.pauseVideo(); ytOn = false; lights(); previewing = -1 }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const same = (a, b) => !!a && !!b && a.url === b.url && a.yt === b.yt && (a.start || 0) === (b.start || 0);
+// Joue « ms » millisecondes d'un son à partir de « from » secondes (ms = 0 : sans limite)
+async function playClip(s, from, ms) {
   stop(); const id = playId;
-  if (audio.getAttribute('src') !== url) audio.src = url;
+  if (s.yt) return playYt(s, from, ms, id);
+  if (audio.getAttribute('src') !== s.url) audio.src = s.url;
   const seek = () => { try { audio.currentTime = from } catch {} };
   if (audio.readyState >= 1) seek(); else audio.addEventListener('loadedmetadata', () => { if (id === playId) seek() }, {once: true});
   try { await audio.play() } catch (e) {
     if (id !== playId) return true;
     return e.name === 'NotAllowedError' ? 'blocked' : 'error';
   }
-  if (id !== playId) return true;
-  stopT = setTimeout(stop, ms);
+  if (id === playId && ms) stopT = setTimeout(stop, ms);
   return true;
 }
 
-// ---------- Recherche : catalogue iTunes, et Deezer en secours ----------
+// ---------- Lecteur YouTube ----------
+// Un seul lecteur pour toute la partie : une fois lancé au doigt, le téléphone le laisse enchaîner.
+let ytReady = null, ytErr = 0;
+function ytLoad() {
+  return ytReady ??= new Promise((ok, ko) => {
+    const t = setTimeout(() => { ytReady = null; ko() }, 12000);
+    const make = () => {
+      const p = new YT.Player('ytp', {width: '100%', height: '100%', playerVars: {playsinline: 1, rel: 0, origin: location.origin}, events: {
+        onReady() { clearTimeout(t); ytp = p; setMute(muted); ok() },
+        onStateChange(e) { ytOn = e.data === 1; lights(); if (ytOn) $('#sound')?.remove() },
+        onError() { ytErr++ }
+      }});
+    };
+    if (window.YT?.Player) return make();
+    window.onYouTubeIframeAPIReady = make;
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.append(s);
+  });
+}
+async function playYt(s, from, ms, id) {
+  try { await ytLoad() } catch { return 'error' }
+  if (id !== playId) return true;
+  const err = ytErr; ytOn = false;
+  ytp.loadVideoById({videoId: s.yt, startSeconds: from});
+  for (let i = 0; i < 24 && !ytOn; i++) {
+    await wait(150);
+    if (id !== playId) return true;
+    if (ytErr !== err) return 'error';
+  }
+  if (ms) stopT = setTimeout(stop, ms);
+  return ytOn || ytp.getPlayerState() === 3 ? true : 'blocked';
+}
+// Pose le lecteur sur l'emplacement prévu dans la page
+setInterval(() => {
+  const y = $('#yt'), r = $('.ytslot')?.getBoundingClientRect();
+  y.style.left = r ? r.left + scrollX + 'px' : '-9999px';
+  if (r) { y.style.top = r.top + scrollY + 'px'; y.style.width = r.width + 'px'; y.style.height = r.height + 'px' }
+}, 60);
+
+// ---------- Recherche : catalogues iTunes et Deezer mélangés, sans doublons ----------
 let cb = 0;
 function jsonp(url) {
   return new Promise((ok, ko) => {
@@ -259,14 +329,25 @@ function jsonp(url) {
 }
 async function search(q) {
   const e = encodeURIComponent(q);
-  try {
-    const d = await jsonp(`https://itunes.apple.com/search?term=${e}&country=FR&media=music&entity=song&limit=25`);
-    const l = d.results.filter(x => x.previewUrl).map(x => ({title: x.trackName, artist: x.artistName, url: x.previewUrl, cover: (x.artworkUrl100 || '').replace('100x100', '400x400')}));
-    if (l.length) return l;
-  } catch {}
-  const d = await jsonp(`https://api.deezer.com/search?q=${e}&limit=25&output=jsonp`);
-  return (d.data || []).filter(x => x.preview).map(x => ({title: x.title, artist: x.artist.name, url: x.preview, cover: x.album.cover_medium}));
+  const [a, b] = await Promise.allSettled([
+    jsonp(`https://itunes.apple.com/search?term=${e}&country=FR&media=music&entity=song&limit=50`)
+      .then(d => d.results.filter(x => x.previewUrl).map(x => ({title: x.trackName, artist: x.artistName, url: x.previewUrl, cover: (x.artworkUrl100 || '').replace('100x100', '400x400')}))),
+    jsonp(`https://api.deezer.com/search?q=${e}&limit=50&output=jsonp`)
+      .then(d => d.data.filter(x => x.preview).map(x => ({title: x.title, artist: x.artist.name, url: x.preview, cover: x.album.cover_medium})))
+  ]);
+  if (a.status === 'rejected' && b.status === 'rejected') throw 0;
+  const A = a.value || [], B = b.value || [], seen = new Set(), out = [];
+  const id = s => (s.title.replace(/[([].*$/, '') + s.artist.split(/[,&]/)[0]).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '') || s.title + s.artist;
+  for (let i = 0; i < Math.max(A.length, B.length); i++) for (const s of [A[i], B[i]]) if (s && !seen.has(id(s))) { seen.add(id(s)); out.push(s) }
+  return out;
 }
+// Lien YouTube collé dans la recherche, avec son éventuel point de départ (t=83)
+function ytLink(q) {
+  const m = /(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/.exec(q);
+  return m && /youtu/.test(q) ? {yt: m[1], title: 'Vidéo YouTube', artist: '', start: +(/[?&]t=(\d+)/.exec(q)?.[1] || 0), cover: ytPic(m[1])} : null;
+}
+const ytPic = id => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+const ytAsk = p => fetch('/api/yt?' + new URLSearchParams({...me, ...p})).then(r => r.json()).catch(() => ({error: 'YouTube ne répond pas, réessaie.'}));
 
 // ---------- Connexion au salon ----------
 function connect() {
@@ -300,7 +381,7 @@ function render() {
   const mePlays = S?.players.find(p => p.id === S.me)?.playing;
   const key = !me || !S ? (me ? 'load' : 'home') : [S.phase, S.round, S.turn || 0].join('-');
   $('#where').textContent = S?.round ? `Manche ${S.round} sur ${S.rounds}` : '';
-  $('#quit').hidden = !me;
+  $('#quit').hidden = $('#mute').hidden = !me;
   document.body.classList.toggle('home', !S?.round);
   const fresh = key !== screen;
   if (fresh) { screen = key; timers.forEach(clearInterval); timers = []; stop(); $('#sound')?.remove(); scrollTo(0, 0) }
@@ -404,19 +485,63 @@ const icon = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p ? 'M
 function panel() {
   const P = $('#panel'), cur = song || S.mySong;
   if (cur) {
-    P.innerHTML = `<div class="track">${img(cur)}${title(cur)}</div>
-      <button class="ghost" id="hear">Écouter l'extrait de 30 secondes</button>
+    const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    cur.start ||= 0;
+    P.innerHTML = `${cur.yt ? '<div class="ytslot"></div>' : ''}<div class="track">${cur.yt ? '' : img(cur)}${title(cur)}</div>
+      <label><span id="lab"></span><input type="range" id="st" min="0" max="${cur.yt ? Math.max(240, cur.start) : 20}" step="1" value="${cur.start}"></label>
+      ${cur.yt ? '<button class="ghost" id="here">Partir du moment où en est la vidéo</button>' : ''}
+      <button class="ghost" id="hear">Écouter mon passage</button>
       <button class="btn" id="send"></button><button class="ghost" id="other">Choisir une autre musique</button>`;
-    const lab = () => $('#send').textContent = S.mySong?.url === cur.url ? 'Musique validée' : 'Valider cette musique'; lab();
-    $('#hear').onclick = async () => { if (await playClip(cur.url, 0, 30000) === 'error') toast('Cet extrait ne se lance pas, essaie une autre musique.') };
-    $('#send').onclick = async () => { stop(); const j = await act('song', {song: cur}); if (j.ok) { S.mySong = cur; if ($('#send')) lab() } };
+    const lab = () => {
+      $('#lab').textContent = `Le passage démarre à ${clock(cur.start)} et dure ${cur.yt ? 30 : 30 - cur.start} secondes`;
+      $('#send').textContent = same(S.mySong, cur) ? 'Musique validée' : 'Valider cette musique';
+    };
+    lab();
+    const hear = async (ms = cur.yt ? 30000 : (30 - cur.start) * 1000) => {
+      if (muted) setMute(false);
+      const r = await playClip(cur, cur.start, ms);
+      if (r === 'error') { cur.bad = !!cur.yt; toast(cur.yt ? "Cette vidéo ne peut pas être lue dans le jeu, essaies-en une autre." : 'Cet extrait ne se lance pas, essaie une autre musique.') }
+      if (r === 'blocked' && cur.yt) toast('Appuie sur la vidéo pour la lancer.');
+    };
+    $('#st').oninput = e => { cur.start = +e.target.value; lab() };
+    $('#st').onchange = $('#hear').onclick = () => hear();
+    if (cur.yt) {
+      $('#here').onclick = () => { if (!ytp) return; cur.start = Math.floor(ytp.getCurrentTime()); $('#st').value = cur.start; lab(); toast(`Départ réglé à ${clock(cur.start)}`) };
+      if (song) hear(0);
+      const t = setInterval(() => {
+        if (!$('.ytslot') || $('#panel') !== P) return clearInterval(t);
+        const d = ytp?.getVideoData?.()?.video_id === cur.yt && ytp.getDuration();
+        if (d > 0) { $('#st').max = Math.max(0, Math.floor(d) - 30); $('#st').value = cur.start; if (cur.start > +$('#st').max) { cur.start = +$('#st').max; lab() } clearInterval(t) }
+      }, 300);
+    }
+    $('#send').onclick = async () => {
+      if (cur.bad) return toast('Cette vidéo ne peut pas être lue dans le jeu, essaies-en une autre.');
+      stop(); const s = {...cur}, j = await act('song', {song: s});
+      if (j.ok) { S.mySong = s; if ($('#send')) lab() }
+    };
     $('#other').onclick = () => { stop(); song = null; const keep = S.mySong; S.mySong = null; panel(); S.mySong = keep };
     return;
   }
-  P.innerHTML = `<form id="sf" role="search"><label>Cherche un titre ou un artiste<input type="text" id="q" autocomplete="off" enterkeyhint="search"></label></form><p id="msg" role="status"></p><ul id="results"></ul>`;
+  P.innerHTML = `<form id="sf" role="search"><label>Titre, artiste ou lien YouTube<input type="text" id="q" autocomplete="off" enterkeyhint="search"></label></form>
+    <p class="tip">${S.yt ? '<button class="ghost" id="yts">Chercher sur YouTube</button>' : 'Pas trouvé ? <a id="yto" href="https://www.youtube.com/" target="_blank" rel="noopener">Cherche sur YouTube</a>, copie le lien et colle-le ici.'}</p>
+    <p id="msg" role="status"></p><ul id="results"></ul>`;
+  if (S.yt) $('#yts').onclick = async () => {
+    const q = $('#q').value.trim(); if (q.length < 2) { $('#q').focus(); return toast('Écris ce que tu cherches.') }
+    clearTimeout(deb); last = q; const id = ++seq; $('#msg').textContent = 'Recherche sur YouTube…';
+    const j = await ytAsk({q}); if (id !== seq || !$('#msg')) return;
+    if (j.error) { $('#msg').textContent = j.error; return }
+    stop(); found = j.list.map(x => ({...x, cover: ytPic(x.yt)})); $('#msg').textContent = found.length ? '' : 'Rien trouvé sur YouTube.'; list();
+  };
   let deb, seq = 0, last = '';
   const run = async () => {
     const q = $('#q')?.value.trim(); if (!q || q.length < 2 || q === last) return;
+    const y = ytLink(q);
+    if (y) {
+      const j = await ytAsk({id: y.yt}); if (!$('#msg')) return;
+      if (j.error) { $('#msg').textContent = j.error; return }
+      stop(); song = {...y, ...j}; return panel();
+    }
+    if ($('#yto')) $('#yto').href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
     last = q; const id = ++seq; $('#msg').textContent = 'Recherche…';
     let l; try { l = await search(q) } catch { l = null }
     if (id !== seq || !$('#msg')) return;
@@ -427,15 +552,16 @@ function panel() {
   $('#sf').onsubmit = e => { e.preventDefault(); clearTimeout(deb); run() };
   $('#results').onclick = async e => {
     const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
-    if (b.classList.contains('pick')) { stop(); song = found[i]; return panel() }
+    if (b.classList.contains('pick') || found[i].yt) { stop(); song = {...found[i], start: 0}; return panel() }
+    if (muted) setMute(false);
     if (previewing === i) { stop(); return icons() }
-    const p = playClip(found[i].url, 0, 30000); previewing = i; icons();
+    const p = playClip(found[i], 0, 30000); previewing = i; icons();
     if (await p === 'error') { toast('Cet extrait ne se lance pas.'); stop(); icons() }
   };
   list();
 }
 function list() {
-  $('#results').innerHTML = found.map((s, i) => `<li><button class="play" data-i="${i}" aria-label="Écouter ${esc(s.title)}">${img(s)}${icon(0)}</button>${title(s)}<button class="pick" data-i="${i}">Choisir</button></li>`).join('');
+  $('#results').innerHTML = found.map((s, i) => `<li><button class="play" data-i="${i}" aria-label="Écouter ${esc(s.title)}">${img(s)}${icon(0)}</button>${title(s.yt ? {...s, artist: 'YouTube, ' + s.artist} : s)}<button class="pick" data-i="${i}">Choisir</button></li>`).join('');
 }
 function icons() { document.querySelectorAll('.play').forEach((b, i) => b.querySelector('svg').outerHTML = icon(i === previewing)) }
 
@@ -451,27 +577,32 @@ function listen(fresh) {
   if (fresh) {
     app.innerHTML = `<div class="two"><div class="stack"><h1>Son ${S.turn} sur ${S.turns}</h1>${ticket(S.note)}
         <h2 id="say"></h2>${S.minePick ? '' : `<div class="marks">${[1,2,3,4,5].map(n => `<button style="--n:${n}" aria-label="Note ${n} sur 5">${n}</button>`).join('')}</div>`}</div>
-      <div class="deck"><div class="disc"><div class="vinyl">${img(S.song)}</div><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="48" pathLength="1"/></svg></div>${title(S.song)}
-        <button class="ghost" id="re" hidden>Réécouter</button></div></div><div id="people"></div>`;
+      <div class="deck">${S.song.yt ? '<div class="ytslot"></div><div class="bar"><i></i></div>' : `<div class="disc"><div class="vinyl">${img(S.song)}</div><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="48" pathLength="1"/></svg></div>`}${title(S.song)}
+        <div class="ctl"><button class="mute"></button><button id="re" hidden>Relancer le son</button></div></div></div><div id="people"></div>`;
+    setMute(muted);
     document.querySelectorAll('.marks button').forEach((b, i) => b.onclick = () => vote(i + 1));
-    if (audio.getAttribute('src') !== S.song.url) { audio.src = S.song.url; audio.load() }
+    if (S.song.yt) ytLoad().then(() => { if (S?.phase === 'listen' && now() < S.playAt - 500) ytp.cueVideoById({videoId: S.song.yt, startSeconds: S.song.start}) }).catch(() => {});
+    else if (audio.getAttribute('src') !== S.song.url) { audio.src = S.song.url; audio.load() }
     const {playAt, song} = S, clip = async (from, ms) => {
-      const r = await playClip(song.url, from, ms);
+      const r = await playClip(song, song.start + from, ms);
       if (r === 'blocked') {
         $('#sound')?.remove();
+        if (song.yt) return $('.ctl').insertAdjacentHTML('beforebegin', '<p class="lead" id="sound">Appuie sur la vidéo pour lancer le son</p>');
         app.insertAdjacentHTML('beforeend', '<button class="btn" id="sound">Activer le son</button>');
         $('#sound').onclick = () => { $('#sound').remove(); const t = Math.max(0, now() - playAt); t < len - 2000 ? clip(t / 1000, len - t) : clip(0, len) };
       } else if (r === 'error') toast("L'extrait n'a pas chargé chez toi.");
     };
-    $('#re').onclick = () => clip(0, len);
-    let launched = false; const arc = $('.ring circle:last-child');
+    $('#re').onclick = () => { again = true; setMute(false); clip(0, len) };
+    let launched = false, ended = false, again = false; const arc = $('.ring circle:last-child'), bar = $('.bar i');
     every(80, () => {
       const t = now() - playAt;
-      arc.style.strokeDashoffset = 1 - Math.min(1, Math.max(0, t / len));
+      const done = Math.min(1, Math.max(0, t / len));
+      if (arc) arc.style.strokeDashoffset = 1 - done; else bar.style.width = done * 100 + '%';
+      if (!ended && t >= len) { ended = true; if (!again) stop() }
       if (!launched && t >= 0) { launched = true; marks(); if (t < len) clip(t / 1000, len - t) }
       const say = $('#say'), txt = t < 0 ? `Le son part dans ${Math.ceil(-t / 1000)}` : S.minePick ? "C'est ton son, les autres notent" : S.myVote ? `Tu as mis ${S.myVote} sur 5` : 'Est-ce que ça colle au contexte ?';
       if (say.textContent !== txt) say.textContent = txt;
-      $('#re').hidden = t < len;
+      $('#re').hidden = t < 0;
     });
   }
   marks(); refresh('a noté', '');
@@ -505,6 +636,7 @@ const line = e => `${face(e.pickerId, e.picker)}<div><q>${esc(e.note)}</q><span 
 
 const asked = new URLSearchParams(location.search).get('salon');
 if (me && asked && asked.toUpperCase() !== me.code) { me = null; seat.set('guessroyale', null) }
+setMute(false);
 if (me) connect();
 render();
 }

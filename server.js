@@ -6,6 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
+const YT_KEY = process.env.YOUTUBE_API_KEY || ''; // facultatif : active la recherche YouTube dans le jeu
 
 // ---------- Réglages du jeu (durées en secondes) ----------
 const ROUNDS = 3;        // nombre de manches
@@ -54,7 +55,7 @@ const byId = (r, id) => r.players.find(p => p.id === id);
 // L'auteur d'un contexte n'est jamais envoyé aux autres joueurs.
 function view(r, me) {
   const v = {
-    code: r.code, phase: r.phase, round: r.round, rounds: ROUNDS,
+    code: r.code, yt: !!YT_KEY, phase: r.phase, round: r.round, rounds: ROUNDS,
     now: Date.now(), endsAt: r.endsAt, me: me.id, host: r.host,
     players: r.players.map(p => ({
       id: p.id, name: p.name, score: p.score, on: p.streams.size > 0, pic: !!p.pic,
@@ -71,7 +72,7 @@ function view(r, me) {
     const e = r.queue[r.turn];
     v.turn = r.turn + 1; v.turns = r.queue.length;
     v.note = e.note; v.song = e.song;
-    v.playAt = r.playAt; v.playMs = T_PLAY * 1000;
+    v.playAt = r.playAt; v.playMs = r.playLen * 1000;
     v.minePick = e.picker === me.id;
     v.myVote = e.votes[me.id] || 0;
     if (r.phase === 'reveal') {
@@ -150,8 +151,11 @@ function startListen(r) {
 }
 
 function playTurn(r) {
+  // Un extrait iTunes ou Deezer dure 30 s : s'il démarre plus loin, il est plus court.
+  const s = r.queue[r.turn].song;
+  r.playLen = s.yt ? T_PLAY : Math.min(T_PLAY, 30 - s.start);
   r.playAt = Date.now() + T_INTRO * 1000 / SPEED;
-  setPhase(r, 'listen', T_INTRO + T_PLAY + T_VOTE, () => reveal(r));
+  setPhase(r, 'listen', T_INTRO + r.playLen + T_VOTE, () => reveal(r));
   broadcast(r);
 }
 
@@ -193,7 +197,7 @@ function maybeAdvance(r) {
   if (r.phase === 'listen') {
     const voters = here.filter(p => p.id !== r.queue[r.turn].picker);
     if (!voters.length || !voters.every(p => isReady(r, p))) return;
-    const left = r.playAt + T_PLAY * 1000 / SPEED - Date.now(); // on laisse l'extrait finir
+    const left = r.playAt + r.playLen * 1000 / SPEED - Date.now(); // on laisse l'extrait finir
     if (left <= 0) return reveal(r);
     clearTimeout(r.timer);
     r.endsAt = Date.now() + left;
@@ -206,6 +210,8 @@ const AUDIO = /^(audio-ssl\.itunes\.apple\.com|[\w-]+\.itunes\.apple\.com|[\w.-]
 function okUrl(u) {
   try { const x = new URL(u); return x.protocol === 'https:' && AUDIO.test(x.hostname) ? x.href : ''; } catch { return ''; }
 }
+
+const okYt = s => typeof s === 'string' && /^[\w-]{11}$/.test(s) ? s : '';
 
 function okPic(s) {
   const m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/]+=*)$/.exec(typeof s === 'string' && s.length < 60000 ? s : '');
@@ -265,9 +271,13 @@ function action(b) {
   } else if (b.do === 'song') {
     const e = r.phase === 'pick' && r.entries.find(x => x.picker === p.id);
     if (!e) return { error: "C'est trop tard pour cette musique." };
-    const s = b.song || {}, url = okUrl(s.url);
-    if (!url) return { error: "Cet extrait n'est pas lisible, choisis-en un autre." };
-    e.song = { title: clean(s.title, 90) || 'Sans titre', artist: clean(s.artist, 90), cover: okUrl(s.cover), url, start: Math.min(20, Math.max(0, Number(s.start) || 0)) };
+    const s = b.song || {}, yt = okYt(s.yt), url = yt ? '' : okUrl(s.url);
+    if (!yt && !url) return { error: "Cet extrait n'est pas lisible, choisis-en un autre." };
+    e.song = {
+      title: clean(s.title, 90) || 'Sans titre', artist: clean(s.artist, 90), url, yt,
+      cover: yt ? `https://i.ytimg.com/vi/${yt}/mqdefault.jpg` : okUrl(s.cover),
+      start: Math.floor(Math.min(yt ? 36000 : 20, Math.max(0, Number(s.start) || 0))),
+    };
     broadcast(r); maybeAdvance(r);
   } else if (b.do === 'vote') {
     const e = r.phase === 'listen' && r.queue[r.turn];
@@ -292,6 +302,33 @@ function gone(r, p) {
 
 // ---------- HTTP ----------
 const PAGE = path.join(__dirname, 'index.html');
+
+// ---------- YouTube ----------
+const ytCache = new Map();
+const plain = s => String(s).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+async function youtube(q) {
+  if (!rooms.get(q.get('code') || '')?.players.some(p => p.key === q.get('key'))) return { error: "Ce salon n'existe plus." };
+  const id = okYt(q.get('id')), term = clean(q.get('q'), 80).toLowerCase(), k = id ? 'id ' + id : 'q ' + term;
+  if (!id && (!YT_KEY || !term)) return { error: "La recherche YouTube n'est pas activée." };
+  if (ytCache.has(k)) return ytCache.get(k);
+  let out;
+  if (id) {
+    const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), { signal: AbortSignal.timeout(6000) });
+    if (!r.ok) return { error: "Cette vidéo n'est pas disponible." };
+    const j = await r.json();
+    out = { title: j.title, artist: j.author_name };
+  } else {
+    const r = await fetch('https://www.googleapis.com/youtube/v3/search?' + new URLSearchParams({
+      part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: '25', regionCode: 'FR', q: term, key: YT_KEY,
+    }), { signal: AbortSignal.timeout(6000) });
+    if (!r.ok) { console.error('YouTube', r.status); return { error: 'La recherche YouTube est épuisée pour aujourd\'hui. Colle un lien à la place.' }; }
+    out = { list: ((await r.json()).items || []).filter(x => okYt(x.id?.videoId)).map(x => ({ yt: x.id.videoId, title: plain(x.snippet.title), artist: plain(x.snippet.channelTitle) })) };
+  }
+  if (ytCache.size > 1000) ytCache.clear();
+  ytCache.set(k, out);
+  return out;
+}
 
 function stream(req, res, q) {
   const r = rooms.get(q.get('code') || '');
@@ -326,6 +363,13 @@ http.createServer((req, res) => {
     });
     return;
   }
+  if (url.pathname === '/api/yt') {
+    youtube(url.searchParams).catch(() => ({ error: 'YouTube ne répond pas, réessaie.' })).then(out => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(out));
+    });
+    return;
+  }
   if (url.pathname === '/api/pic') {
     const pic = rooms.get(url.searchParams.get('room') || '')?.players.find(p => p.id === url.searchParams.get('id'))?.pic;
     res.writeHead(pic ? 200 : 404, { 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=86400' });
@@ -334,7 +378,7 @@ http.createServer((req, res) => {
   if (url.pathname === '/api/ping') { res.writeHead(204); return res.end(); }
   if (url.pathname === '/') {
     return fs.readFile(PAGE, (err, d) => {
-      res.writeHead(err ? 500 : 200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Referrer-Policy': 'no-referrer' });
+      res.writeHead(err ? 500 : 200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
       res.end(err ? 'index.html introuvable à côté de server.js' : d);
     });
   }
