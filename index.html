@@ -111,8 +111,9 @@ label{font-weight:600;display:grid;gap:6px;width:100%}
 .pick{min-height:44px;padding:0 14px;border-radius:7px;background:var(--gold);color:var(--ink);font-weight:800}
 .track{display:flex;gap:16px;align-items:center}
 .track .cover{width:84px;height:84px;border-radius:8px}
-.track .t,.disc+div .t{font-size:1.3rem;white-space:normal;line-height:1.15}
-.track .a,.disc+div .a{font-size:1.05rem;white-space:normal}
+.track .t,.deck .t{overflow-wrap:anywhere;font-size:1.3rem;white-space:normal;line-height:1.15}
+.deck>div{max-width:100%}
+.track .a,.deck .a{font-size:1.05rem;white-space:normal}
 
 /* Écoute */
 .deck{display:grid;justify-items:center;gap:14px;text-align:center}
