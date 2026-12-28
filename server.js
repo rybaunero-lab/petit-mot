@@ -1,4 +1,4 @@
-// Petit mot : serveur du jeu. Aucune dépendance, il suffit de Node 18 ou plus.
+// GUESS ROYALE : serveur du jeu. Aucune dépendance, il suffit de Node 18 ou plus.
 // Lancer : node server.js   puis ouvrir http://localhost:3000
 const http = require('http');
 const fs = require('fs');
@@ -10,16 +10,16 @@ const PORT = process.env.PORT || 3000;
 // ---------- Réglages du jeu (durées en secondes) ----------
 const ROUNDS = 3;        // nombre de manches
 const MAX_PLAYERS = 12;
-const T_WRITE = 90;      // écrire son petit mot
+const T_WRITE = 240;     // écrire ses contextes (un par manche)
 const T_PICK = 150;      // chercher sa musique
-const T_INTRO = 5;       // lire le mot avant que le son parte
-const T_PLAY = 10;       // durée de l'extrait
-const T_VOTE = 15;       // temps pour noter après l'extrait
+const T_INTRO = 5;       // lire le contexte avant que le son parte
+const T_PLAY = 30;       // durée de l'extrait
+const T_VOTE = 10;       // temps pour noter après l'extrait
 const T_REVEAL = 8;      // résultat de la musique
 const T_SCORES = 12;     // classement entre deux manches
 const SPEED = Number(process.env.SPEED) || 1; // pour les tests
 
-// Mots de secours si un joueur n'écrit rien à temps
+// Contextes de secours si un joueur n'écrit rien à temps
 const FALLBACK = [
   "Le son qui passe quand tu rentres seul dans le dernier métro",
   "La musique que tu mets pour faire le ménage à fond un dimanche",
@@ -51,18 +51,21 @@ const online = r => r.players.filter(p => p.streams.size > 0);
 const byId = (r, id) => r.players.find(p => p.id === id);
 
 // ---------- Ce que chaque joueur a le droit de voir ----------
-// Les auteurs restent secrets jusqu'à la phase « reveal ».
+// L'auteur d'un contexte n'est jamais envoyé aux autres joueurs.
 function view(r, me) {
   const v = {
     code: r.code, phase: r.phase, round: r.round, rounds: ROUNDS,
     now: Date.now(), endsAt: r.endsAt, me: me.id, host: r.host,
     players: r.players.map(p => ({
-      id: p.id, name: p.name, score: p.score, on: p.streams.size > 0,
+      id: p.id, name: p.name, score: p.score, on: p.streams.size > 0, pic: !!p.pic,
       playing: r.active.includes(p.id), ready: isReady(r, p),
     })),
   };
   const mine = r.entries.find(e => e.picker === me.id);
-  if (r.phase === 'write') v.myNote = r.notes[me.id] || null;
+  if (r.phase === 'write') {
+    v.myNotes = r.notes[me.id] || r.drafts[me.id] || Array(ROUNDS).fill('');
+    v.targets = r.targets[me.id] || [];
+  }
   if (r.phase === 'pick' && mine) { v.note = mine.note; v.mySong = mine.song; }
   if (r.phase === 'listen' || r.phase === 'reveal') {
     const e = r.queue[r.turn];
@@ -73,11 +76,11 @@ function view(r, me) {
     v.myVote = e.votes[me.id] || 0;
     if (r.phase === 'reveal') {
       v.avg = e.avg; v.votes = Object.values(e.votes).sort((a, b) => b - a);
-      v.picker = e.pickerName; v.writer = e.writerName;
+      v.picker = e.pickerName; v.pickerId = e.picker;
     }
   }
   if (r.phase === 'scores' || r.phase === 'final') {
-    v.recap = r.entries.map(e => ({ note: e.note, song: e.song, avg: e.avg, picker: e.pickerName }));
+    v.recap = r.entries.map(e => ({ note: e.note, song: e.song, avg: e.avg, picker: e.pickerName, pickerId: e.picker }));
   }
   if (r.phase === 'final') v.best = r.best;
   return v;
@@ -103,27 +106,37 @@ function setPhase(r, phase, seconds, next) {
   if (seconds) r.timer = setTimeout(next, ms);
 }
 
+function startGame(r) {
+  r.active = online(r).map(p => p.id);
+  r.notes = {}; r.drafts = {}; r.spare = shuffle([...FALLBACK]);
+  // Les joueurs sont en cercle et le décalage grandit à chaque manche : chacun écrit à
+  // une personne différente à chaque fois (dès 4 joueurs), et tout le monde est servi.
+  const ring = shuffle([...r.active]), n = ring.length;
+  r.targets = Object.fromEntries(ring.map((id, i) =>
+    [id, Array.from({ length: ROUNDS }, (_, k) => ring[(i + 1 + k % (n - 1)) % n])]));
+  setPhase(r, 'write', T_WRITE, () => startRound(r));
+  broadcast(r);
+}
+
 function startRound(r) {
   r.round++;
   r.active = online(r).map(p => p.id);
   if (r.active.length < 2) return toLobby(r);
-  r.notes = {}; r.entries = []; r.queue = []; r.turn = 0;
-  setPhase(r, 'write', T_WRITE, () => startPick(r));
-  broadcast(r);
-}
-
-function startPick(r) {
-  // On mélange les joueurs en cercle : chacun reçoit le mot du précédent, jamais le sien.
-  const ring = shuffle([...r.active]);
-  const spare = shuffle([...FALLBACK]);
-  r.entries = ring.map((id, i) => {
-    const w = ring[(i + ring.length - 1) % ring.length];
-    const own = r.notes[w];
-    return {
-      picker: id, pickerName: byId(r, id)?.name || '?',
-      writerName: own ? byId(r, w)?.name || '?' : null, // null = mot de secours
-      note: own || spare.pop(), song: null, votes: {}, avg: 0,
-    };
+  r.queue = []; r.turn = 0;
+  const given = {}, orphans = [];
+  for (const [writer, to] of Object.entries(r.targets)) {
+    const text = (r.notes[writer] || r.drafts[writer] || [])[r.round - 1];
+    if (!text) continue;
+    if (r.active.includes(to[r.round - 1])) given[to[r.round - 1]] = text;
+    else orphans.push({ writer, text }); // son destinataire est parti
+  }
+  r.entries = shuffle([...r.active]).map(id => {
+    let note = given[id];
+    if (!note) {
+      const j = orphans.findIndex(o => o.writer !== id);
+      note = j >= 0 ? orphans.splice(j, 1)[0].text : r.spare.pop() || FALLBACK[rnd(FALLBACK.length)];
+    }
+    return { picker: id, pickerName: byId(r, id)?.name || '?', note, song: null, votes: {}, avg: 0 };
   });
   setPhase(r, 'pick', T_PICK, () => startListen(r));
   broadcast(r);
@@ -148,7 +161,7 @@ function reveal(r) {
   e.avg = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : 0;
   const p = byId(r, e.picker);
   if (p) p.score = Math.round((p.score + e.avg) * 10) / 10;
-  if (v.length && (!r.best || e.avg > r.best.avg)) r.best = { note: e.note, song: e.song, avg: e.avg, picker: e.pickerName };
+  if (v.length && (!r.best || e.avg > r.best.avg)) r.best = { note: e.note, song: e.song, avg: e.avg, picker: e.pickerName, pickerId: e.picker };
   setPhase(r, 'reveal', T_REVEAL, () => {
     r.turn++;
     if (r.turn < r.queue.length) playTurn(r); else endRound(r);
@@ -164,7 +177,7 @@ function endRound(r) {
 
 function toLobby(r) {
   setPhase(r, 'lobby', 0, null);
-  Object.assign(r, { round: 0, active: [], notes: {}, entries: [], queue: [], turn: 0, best: null });
+  Object.assign(r, { round: 0, active: [], notes: {}, drafts: {}, targets: {}, entries: [], queue: [], turn: 0, best: null });
   r.players = r.players.filter(p => p.streams.size > 0);
   for (const p of r.players) p.score = 0;
   broadcast(r);
@@ -175,7 +188,7 @@ function maybeAdvance(r) {
   const here = online(r);
   if (!here.length) return;
   const act = here.filter(p => r.active.includes(p.id));
-  if (r.phase === 'write' && act.length && act.every(p => isReady(r, p))) return startPick(r);
+  if (r.phase === 'write' && act.length && act.every(p => isReady(r, p))) return startRound(r);
   if (r.phase === 'pick' && act.length && act.every(p => isReady(r, p))) return startListen(r);
   if (r.phase === 'listen') {
     const voters = here.filter(p => p.id !== r.queue[r.turn].picker);
@@ -194,11 +207,17 @@ function okUrl(u) {
   try { const x = new URL(u); return x.protocol === 'https:' && AUDIO.test(x.hostname) ? x.href : ''; } catch { return ''; }
 }
 
-function join(r, name) {
+function okPic(s) {
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/]+=*)$/.exec(typeof s === 'string' && s.length < 60000 ? s : '');
+  const b = m && Buffer.from(m[1], 'base64');
+  return b && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? b : null;
+}
+
+function join(r, name, pic) {
   if (r.players.length >= MAX_PLAYERS) return { error: `Ce salon est plein (${MAX_PLAYERS} joueurs max).` };
   let n = name, i = 2;
   while (r.players.some(p => p.name.toLowerCase() === n.toLowerCase())) n = `${name} ${i++}`;
-  const p = { id: crypto.randomBytes(4).toString('hex'), key: crypto.randomBytes(16).toString('hex'), name: n, score: 0, streams: new Set() };
+  const p = { id: crypto.randomBytes(4).toString('hex'), key: crypto.randomBytes(16).toString('hex'), name: n, pic: okPic(pic), score: 0, streams: new Set() };
   r.players.push(p);
   if (!r.host) r.host = p.id;
   broadcast(r);
@@ -211,13 +230,13 @@ function action(b) {
     if (!name) return { error: 'Choisis un pseudo.' };
     if (b.do === 'join') {
       const r = rooms.get(clean(b.code, 4).toUpperCase());
-      return r ? join(r, name) : { error: "Ce salon n'existe pas. Vérifie le code." };
+      return r ? join(r, name, b.pic) : { error: "Ce salon n'existe pas. Vérifie le code." };
     }
     if (rooms.size >= 500) return { error: 'Trop de salons ouverts, réessaie dans quelques minutes.' };
     const r = { code: newCode(), players: [], touched: Date.now() };
     rooms.set(r.code, r);
     toLobby(r);
-    return join(r, name);
+    return join(r, name, b.pic);
   }
   const r = rooms.get(String(b.code || ''));
   const p = r?.players.find(x => x.key === b.key);
@@ -227,7 +246,7 @@ function action(b) {
     if (p.id !== r.host) return { error: "Seul l'hôte peut lancer la partie." };
     if (r.phase !== 'lobby') return {};
     if (online(r).length < 2) return { error: 'Il faut être au moins 2.' };
-    startRound(r);
+    startGame(r);
   } else if (b.do === 'again') {
     if (p.id === r.host && r.phase === 'final') toLobby(r);
   } else if (b.do === 'leave') {
@@ -236,9 +255,11 @@ function action(b) {
     if (r.phase === 'lobby') r.players = r.players.filter(x => x !== p);
     gone(r, p);
   } else if (b.do === 'note') {
-    if (r.phase !== 'write' || !r.active.includes(p.id)) return { error: "C'est trop tard pour ce mot." };
-    const t = clean(b.text, 140);
-    if (t.length < 3) return { error: 'Écris au moins quelques mots.' };
+    if (r.phase !== 'write' || !r.active.includes(p.id)) return { error: "C'est trop tard pour ces contextes." };
+    const t = Array.from({ length: ROUNDS }, (_, i) => clean(b.texts?.[i], 140));
+    // Brouillon : gardé au cas où le chrono finit avant l'envoi
+    if (b.draft) { if (!r.notes[p.id]) r.drafts[p.id] = t; return { ok: true }; }
+    if (t.some(x => x.length < 3)) return { error: `Il faut remplir les ${ROUNDS} contextes.` };
     r.notes[p.id] = t;
     broadcast(r); maybeAdvance(r);
   } else if (b.do === 'song') {
@@ -296,7 +317,7 @@ http.createServer((req, res) => {
   if (url.pathname === '/api/stream') return stream(req, res, url.searchParams);
   if (url.pathname === '/api/do' && req.method === 'POST') {
     let body = '';
-    req.on('data', c => { body += c; if (body.length > 5000) req.destroy(); });
+    req.on('data', c => { body += c; if (body.length > 90000) req.destroy(); });
     req.on('end', () => {
       let out;
       try { out = action(JSON.parse(body) || {}); } catch (e) { console.error(e); out = { error: 'Requête illisible.' }; }
@@ -304,6 +325,11 @@ http.createServer((req, res) => {
       res.end(JSON.stringify(out));
     });
     return;
+  }
+  if (url.pathname === '/api/pic') {
+    const pic = rooms.get(url.searchParams.get('room') || '')?.players.find(p => p.id === url.searchParams.get('id'))?.pic;
+    res.writeHead(pic ? 200 : 404, { 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=86400' });
+    return res.end(pic || undefined);
   }
   if (url.pathname === '/api/ping') { res.writeHead(204); return res.end(); }
   if (url.pathname === '/') {
@@ -313,7 +339,7 @@ http.createServer((req, res) => {
     });
   }
   res.writeHead(404); res.end();
-}).listen(PORT, () => console.log(`Petit mot tourne sur http://localhost:${PORT}`));
+}).listen(PORT, () => console.log(`GUESS ROYALE tourne sur http://localhost:${PORT}`));
 
 setInterval(() => { for (const r of rooms.values()) for (const p of r.players) for (const s of p.streams) s.write(': ok\n\n'); }, 20000);
 setInterval(() => {
